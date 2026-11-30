@@ -75,44 +75,52 @@ Resumo dos problemas de TCF/consent, estimativa de impacto, ação corretiva.
 
 ## Formato de saída — REGRA OBRIGATÓRIA
 
-**Todo veredicto JCM deve publicar um artifact HTML antes do resumo textual.**
-O artifact é a âncora visual do diagnóstico — o texto no chat corrobora o que o gráfico já mostra.
+**Todo veredicto JCM publica um artifact HTML e depois escreve o resumo no chat.**
+O artifact é a âncora visual; o texto corrobora o que o gráfico já mostra.
 
-### Estrutura do artifact
+### Template de referência
 
-O artifact deve conter, nesta ordem:
+Artifact canônico: https://claude.ai/artifact/NXwpqoZw4eKLg2nGVSpcef
+Leia-o e adapte com os dados reais de cada análise. A estrutura é fixa; apenas os dados mudam.
 
-**1. Linha do tempo diária (gráfico de linha)**
-- Eixo X: dias do período analisado (corridos, sem saltar)
-- Eixo Y primário: RPS (linha principal, sempre presente)
-- Eixo Y secundário: métrica que explica a queda (Match Rate, imp/PV, Margem — a mais relevante)
-- Marcar visualmente o dia da quebra (linha vertical tracejada)
-- Colorir a linha de RPS: verde quando acima da média do período, vermelho quando abaixo
+### Estrutura do artifact (5 blocos, nesta ordem)
 
-**2. Mapa de calor das métricas-chave**
-- Linhas: métricas (RPS, Match Rate, imp/PV, eCPM — máximo 5)
-- Colunas: dias do período
-- Escala de cor: vermelho (pior) → amarelo → verde (melhor), relativa ao período
-- O mapa de calor deve deixar óbvio onde está a quebra mesmo antes de ler o texto
+**1. Header** — nome do site, source, período, badge de status (verde se ok, vermelho se queda)
 
-**3. Tabela de dados brutos**
-- Compacta, abaixo dos gráficos
-- Destacar o dia de pico e o dia de pior performance
+**2. Stat tiles** — 4 tiles: Receita total · RPS pico (verde) · RPS atual (vermelho se caiu) · métrica-causa (imp/sessão ou Match Rate, colorida pelo delta)
 
-### Resumo no chat (após o artifact)
+**3. Linha do tempo de RPS (Chart.js 4.4.0)**
+- Linha única, sem dual-axis
+- Segmentos coloridos: verde acima da média do período, vermelho abaixo
+- Fill: verde translúcido acima da média, vermelho translúcido abaixo
+- Dois marcadores verticais tracejados: `pico` (âmbar) e `queda` (vermelho)
+- Pontos coloridos individualmente pelo mesmo critério que a linha
 
-Após publicar o artifact, escreva no chat:
-1. **Headline** (1 frase) — o que aconteceu
-2. **Causa-raiz** (1 parágrafo) — qual métrica colapsou e por quê
-3. **Ações** (máximo 2) — numeradas, diretas
-4. Link implícito ao artifact já publicado acima
+**4. Mapa de calor** — grid CSS, 4 métricas × N dias
+- Métricas: RPS · imp/sessão · eCPM · Match Rate (nessa ordem)
+- Cor por célula: escala vermelho→neutro→verde calculada em JS, normalizada por linha
+- Coluna do pico: outline âmbar
+- Colunas de queda: header em vermelho
+- Sem dual-axis, sem tabela separada — o heatmap é a tabela
 
-Máximo 200 palavras no chat. O artifact carrega o peso visual; o chat carrega a conclusão.
+**5. Veredicto** — causa-raiz com borda âmbar à esquerda + 2 ações numeradas com badge âmbar + aviso de aprovação humana
 
-### Bibliotecas e estilo
+### Paleta e libs
 
-- Chart.js 4.4.0 via cdnjs para os gráficos
-- Fundo escuro (#0f1117), texto claro (#e2e8f0)
-- Mapa de calor: implementar com grid CSS + escala de cor calculada em JS
-- Responsivo, funciona em mobile
-- Não usar imagens externas — tudo inline
+```
+--bg: #0d1117  --surface: #161b22  --surface2: #1c2128
+--border: #30363d  --fg: #e6edf3  --muted: #8b949e
+--good: #3fb950  --bad: #f85149  --accent: #f0a500
+```
+- Fontes: Space Grotesk (títulos/labels) + Inter (corpo/dados) via Google Fonts
+- Chart.js: `cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js`
+- Dark-first, sem media query — single visual world
+- `font-variant-numeric: tabular-nums` em todos os números
+
+### Resumo no chat (após publicar o artifact)
+
+1. **Headline** — 1 frase: o que caiu, quanto, quando
+2. **Causa-raiz** — 1 parágrafo curto: qual métrica colapsou e hipótese mecanicista
+3. **Ações** — máximo 2, numeradas
+
+Máximo 150 palavras. Sem repetir os números do artifact.
